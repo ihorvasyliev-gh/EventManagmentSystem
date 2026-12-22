@@ -7,6 +7,8 @@ import { getCategoryColor, getCategoryDotColor } from '../WeekView';
 import CategoryIcon from '../CategoryIcon';
 import { clickableProps, PendingBadge } from './shared';
 import Highlight from './Highlight';
+import { useNow } from '../../hooks/useNow';
+import { addDays } from '../../utils/dateFilter';
 
 interface AgendaDayGroupsProps {
   events: Event[];
@@ -32,6 +34,8 @@ export const AgendaDayGroups: React.FC<AgendaDayGroupsProps> = ({ events, today,
     groups.get(dateKey)!.push(event);
   }
 
+  const now = useNow();
+  const tomorrow = addDays(today, 1);
   let previousMonth = '';
   return (
     <>
@@ -74,6 +78,9 @@ export const AgendaDayGroups: React.FC<AgendaDayGroupsProps> = ({ events, today,
                   Today
                 </span>
               )}
+              {isSameDay(date, tomorrow) && (
+                <span className="ml-auto text-xs font-semibold text-slate-500 dark:text-slate-400">Tomorrow</span>
+              )}
             </div>
 
             {/* Events for this day */}
@@ -81,6 +88,7 @@ export const AgendaDayGroups: React.FC<AgendaDayGroupsProps> = ({ events, today,
               {dayEvents.map(event => {
                 const colorClass = getCategoryColor(event.category);
                 const isMulti = isMultiDayEvent(event.date, event.endDate);
+                const isOnNow = !!event.endDate && event.date <= now && now < event.endDate;
 
                 return (
                   <div
@@ -116,6 +124,9 @@ export const AgendaDayGroups: React.FC<AgendaDayGroupsProps> = ({ events, today,
                                 {event.category || 'Event'}
                               </span>
                               <PendingBadge event={event} />
+                              {isOnNow && (
+                                <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-ccp-green-600 text-white">On now</span>
+                              )}
                               {markSeries && isRecurringEvent(event) && (
                                 <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                                   <Repeat className="h-3 w-3" aria-hidden="true" /> Repeats

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, Download, FileText, List, Clock, MapPin, Mail, Repeat, History, RefreshCw } from 'lucide-react';
+import LinkedText from '../components/LinkedText';
 import type { PDFDocumentLoadingTask, PDFDocumentProxy } from 'pdfjs-dist';
 import ThemeToggle from '../components/ThemeToggle';
 import { loadPdfJs } from '../utils/posterFile';
@@ -488,7 +489,7 @@ const DigestListView: React.FC<{ list: DigestList }> = ({ list }) => {
                   )}
                 </div>
                 {entry.description && (
-                  <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300 whitespace-pre-line [overflow-wrap:anywhere]">{entry.description}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300 whitespace-pre-line [overflow-wrap:anywhere]"><LinkedText text={entry.description} /></p>
                 )}
                 {entry.contacts.length > 0 && (
                   <ul className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700 space-y-1 text-sm">

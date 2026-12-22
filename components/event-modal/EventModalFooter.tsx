@@ -5,7 +5,7 @@ interface EventModalFooterProps {
   onClose: () => void;
   /** Admins: delete the event (or one of its dates) */
   onDelete?: () => void;
-  /** Admins: a new event with the same details */
+  /** A new event with the same details (admins any event, staff their own) */
   onDuplicate?: () => void;
   /** Opens the event form (admins: any event; staff: their own) */
   onEdit?: () => void;
@@ -15,7 +15,7 @@ const secondaryButton = 'cta inline-flex justify-center items-center rounded px-
 const menuItem = 'w-full flex items-center gap-2.5 px-3 py-3 min-h-[48px] rounded-lg text-sm font-medium text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500';
 
 /**
- * Under the event details: Delete and Duplicate (admins), Close, and Edit. On phones Delete and
+ * Under the event details: Delete (admins), Duplicate, Close, and Edit. On phones Delete and
  * Duplicate wait in a "More" menu, away from Edit under the thumb.
  */
 const EventModalFooter: React.FC<EventModalFooterProps> = ({ onClose, onDelete, onDuplicate, onEdit }) => {

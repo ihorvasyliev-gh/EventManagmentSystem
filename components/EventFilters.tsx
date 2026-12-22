@@ -4,40 +4,20 @@ import { type EventFilters, type EventStatus } from '../types';
 import { shortCategoryLabel } from '../constants/categories';
 import { useCategories } from '../contexts/CategoriesContext';
 import { formatLocalDate } from '../utils/date';
+import { addDays, isSameRange, parseDay, quickRanges } from '../utils/dateFilter';
 import { useModalFocusTrap } from '../hooks/useModalFocusTrap';
 import { getCategoryIconColor } from './WeekView';
 import CategoryIcon from './CategoryIcon';
 
-/** YYYY-MM-DD (date input) → local midnight */
-const parseDateInput = (value: string): Date | undefined => {
-  const [y, m, d] = value.split('-').map(Number);
-  return y && m && d ? new Date(y, m - 1, d) : undefined;
-};
-
 /** An empty range means "no date filter" (keeps the active-filter badge accurate) */
 const normalizeRange = (range: { start?: Date; end?: Date }) =>
   range.start || range.end ? range : undefined;
-
-const addDays = (date: Date, days: number): Date =>
-  new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
 
 /** Someone who sent events in, for the "Submitted by" filter */
 export interface Submitter {
   email: string;
   name: string;
 }
-
-/** Today, this week (Monday to Sunday, like the calendar), this month and next month */
-const quickRanges = (now = new Date()): Array<{ label: string; start: Date; end: Date }> => {
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const monday = addDays(today, -((today.getDay() + 6) % 7));
-  return [
-    { label: 'Today', start: today, end: addDays(today, 1) },
-    { label: 'This week', start: monday, end: addDays(monday, 7) },
-    { label: 'This month', start: new Date(now.getFullYear(), now.getMonth(), 1), end: new Date(now.getFullYear(), now.getMonth() + 1, 1) },
-    { label: 'Next month', start: new Date(now.getFullYear(), now.getMonth() + 1, 1), end: new Date(now.getFullYear(), now.getMonth() + 2, 1) }
-  ];
-};
 
 const STATUSES: { value: EventStatus; label: string }[] = [
   { value: 'published', label: 'Published' },
@@ -86,8 +66,6 @@ const EventFiltersComponent: React.FC<EventFiltersProps> = ({
   const hasActiveFilters = activeCount > 0;
 
   const ranges = quickRanges();
-  const isRangeActive = (r: { start: Date; end: Date }) =>
-    filters.dateRange?.start?.getTime() === r.start.getTime() && filters.dateRange?.end?.getTime() === r.end.getTime();
 
   // Two people with the same name are told apart by their address
   const nameCounts = new Map<string, number>();
@@ -185,7 +163,7 @@ const EventFiltersComponent: React.FC<EventFiltersProps> = ({
                 </p>
                 <div className="grid grid-cols-2 gap-2">
                   {ranges.map((range) => {
-                    const active = isRangeActive(range);
+                    const active = isSameRange(filters.dateRange, range);
                     return (
                       <button
                         key={range.label}
@@ -209,7 +187,7 @@ const EventFiltersComponent: React.FC<EventFiltersProps> = ({
                     aria-label="From date"
                     value={filters.dateRange?.start ? formatLocalDate(filters.dateRange.start) : ''}
                     onChange={(e) => {
-                      const start = e.target.value ? parseDateInput(e.target.value) : undefined;
+                      const start = e.target.value ? parseDay(e.target.value) : undefined;
                       onFiltersChange({
                         ...filters,
                         dateRange: normalizeRange({ ...filters.dateRange, start })
@@ -223,7 +201,7 @@ const EventFiltersComponent: React.FC<EventFiltersProps> = ({
                     // The range end is exclusive (next midnight); show the last included day
                     value={filters.dateRange?.end ? formatLocalDate(addDays(filters.dateRange.end, -1)) : ''}
                     onChange={(e) => {
-                      const lastDay = e.target.value ? parseDateInput(e.target.value) : undefined;
+                      const lastDay = e.target.value ? parseDay(e.target.value) : undefined;
                       const end = lastDay ? addDays(lastDay, 1) : undefined;
                       onFiltersChange({
                         ...filters,

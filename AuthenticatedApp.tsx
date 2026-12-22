@@ -5,6 +5,7 @@ import LoginPage from './pages/LoginPage';
 import SearchBar from './components/SearchBar';
 import EventFiltersComponent, { type Submitter } from './components/EventFilters';
 import CategoryPills from './components/CategoryPills';
+import ActiveFilters from './components/ActiveFilters';
 import SubmissionsBanner from './components/SubmissionsBanner';
 import DigestChangedBanner from './components/DigestChangedBanner';
 import WeeklyRoutineBanner from './components/WeeklyRoutineBanner';
@@ -14,6 +15,8 @@ import { CalendarDaySkeleton } from './components/SkeletonLoader';
 import { useToast } from './contexts/ToastContext';
 import { type Event, type EventFilters, UserRole } from './types';
 import { filterEvents } from './utils/filterEvents';
+import { paramsOfRange, rangeFromParams } from './utils/dateFilter';
+import { replaceAddress } from './utils/backCloses';
 import { eventNeighbours } from './utils/eventNeighbours';
 import { expandRecurringEvents, getEventLocations, isRecurringEvent } from './utils/recurrence';
 import { calculatePresetDateRange, formatLocalDate } from './utils/date';
@@ -85,6 +88,8 @@ const readInitialUrlFilters = (): { searchQuery: string; filters: EventFilters }
   if (location) filters.location = location;
   const status = params.get('status');
   if (status === 'published' || status === 'draft') filters.status = status;
+  const dateRange = rangeFromParams(params);
+  if (dateRange) filters.dateRange = dateRange;
   return { searchQuery, filters };
 };
 
@@ -270,13 +275,16 @@ const AuthenticatedApp: React.FC = () => {
     setOrDelete('category', filters.category);
     setOrDelete('location', filters.location);
     setOrDelete('status', filters.status);
+    const { from, to } = paramsOfRange(filters.dateRange);
+    setOrDelete('from', from);
+    setOrDelete('to', to);
     const nextQuery = params.toString();
     const nextUrl = `${window.location.pathname}${nextQuery ? `?${nextQuery}` : ''}${window.location.hash}`;
     const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
     if (nextUrl !== currentUrl) {
-      window.history.replaceState(window.history.state, '', nextUrl);
+      replaceAddress(nextUrl);
     }
-  }, [searchQuery, filters.category, filters.location, filters.status, submitPage.isOpen]);
+  }, [searchQuery, filters.category, filters.location, filters.status, filters.dateRange, submitPage.isOpen]);
 
   // Filtered events
   const filteredEvents = useMemo(() => {
@@ -362,6 +370,14 @@ const AuthenticatedApp: React.FC = () => {
     wasSubmitPageOpenRef.current = submitPage.isOpen;
   }, [submitPage.isOpen, user, refreshEvents, takeScrollBefore]);
 
+  // From the "Event published" screen: the calendar opens at the new event's date, unfiltered
+  const showOnCalendar = (date: Date) => {
+    calendarDateRef.current = date;
+    takeScrollBefore();
+    clearAllFilters();
+    closeSubmitPage();
+  };
+
   if (submitPage.isOpen) {
     return (
       <Suspense fallback={<div className="flex items-center justify-center min-h-[100dvh]"><div className="animate-spin rounded-full h-10 w-10 border-b-2 border-brand-600"></div></div>}>
@@ -375,6 +391,7 @@ const AuthenticatedApp: React.FC = () => {
           publishOnSave={submitPage.publishOnSave}
           onSaved={handleEventSaved}
           onBackToLogin={submitPage.close}
+          onShowOnCalendar={showOnCalendar}
         />
       </Suspense>
     );
@@ -479,11 +496,10 @@ const AuthenticatedApp: React.FC = () => {
         </div>
 
         {hasActiveFilters && !loadingEvents && (
-          <div className="mb-3 sm:mb-4 flex items-center justify-between gap-3 rounded-xl border border-brand-200 dark:border-brand-900/60 bg-brand-50/60 dark:bg-brand-950/30 px-3 sm:px-4 py-2 text-xs sm:text-sm text-brand-800 dark:text-brand-200" role="status">
-            <span className="min-w-0">
+          <div className="mb-3 sm:mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-xl border border-brand-200 dark:border-brand-900/60 bg-brand-50/60 dark:bg-brand-950/30 px-3 sm:px-4 py-2 text-xs sm:text-sm text-brand-800 dark:text-brand-200">
+            <span className="min-w-0 flex-1" role="status">
               Showing <strong>{filteredEvents.length}</strong> of {unfilteredCount} events
               {searchQuery.trim() && <> matching “{searchQuery.trim()}”</>}
-              {filters.category && isMobile && <> in {filters.category}</>}
             </span>
             <span className="shrink-0 flex items-center gap-3">
               <button
@@ -501,6 +517,7 @@ const AuthenticatedApp: React.FC = () => {
                 Clear all
               </button>
             </span>
+            <ActiveFilters filters={filters} onChange={setFilters} submitters={availableSubmitters} showCategory={isMobile} />
           </div>
         )}
 
@@ -546,7 +563,7 @@ const AuthenticatedApp: React.FC = () => {
             currentUserEmail={user.email}
             onDelete={handleDeleteEvent}
             onDeleteInstance={handleDeleteInstance}
-            onDuplicate={isAdmin ? handleDuplicateEvent : undefined}
+            onDuplicate={handleDuplicateEvent}
             onEdit={handleEditEvent}
             recurrenceExceptions={recurrenceExceptions}
             getShareLink={eventShareLink}

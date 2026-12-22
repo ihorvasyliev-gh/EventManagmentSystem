@@ -11,7 +11,7 @@ const SubmissionsBanner: React.FC<{ submissions: Event[]; onOpen: () => void }> 
   >
     <Inbox className="shrink-0 w-4 h-4 text-amber-700 dark:text-amber-300" aria-hidden="true" />
     <span className="flex-1 min-w-0 flex items-baseline gap-2 text-sm">
-      <span className="shrink-0 max-w-full truncate font-semibold text-amber-900 dark:text-amber-100">
+      <span className="min-w-0 sm:shrink-0 font-semibold text-amber-900 dark:text-amber-100">
         {submissions.length} {submissions.length === 1 ? 'submission is' : 'submissions are'} waiting for review
       </span>
       <span className="hidden md:inline min-w-0 truncate text-xs text-amber-800 dark:text-amber-200/80">

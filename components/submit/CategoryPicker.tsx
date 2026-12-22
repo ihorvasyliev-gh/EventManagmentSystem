@@ -53,7 +53,7 @@ const CategoryPicker: React.FC<CategoryPickerProps> = ({ value, onChange, extra,
           return (
             <label
               key={cat}
-              className={`relative inline-flex items-center gap-2 px-3 sm:px-3.5 py-2 min-h-[44px] sm:min-h-[40px] rounded border text-sm leading-tight font-medium cursor-pointer select-none transition-all has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500 ${
+              className={`relative inline-flex items-center gap-1.5 min-[360px]:gap-2 px-2 min-[360px]:px-3 sm:px-3.5 py-2 min-h-[44px] sm:min-h-[40px] rounded border text-[13px] min-[360px]:text-sm leading-tight font-medium cursor-pointer select-none transition-all has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500 ${
                 selected
                   ? 'border-brand-600 bg-brand-600 text-white'
                   : error
@@ -73,7 +73,10 @@ const CategoryPicker: React.FC<CategoryPickerProps> = ({ value, onChange, extra,
                 category={cat}
                 className={`w-4 h-4 shrink-0 ${selected ? 'text-white' : getCategoryIconColor(cat)}`}
               />
-              {cat}
+              {/* "Seminar/Conference" may break after its slash, in the phone's two narrow columns */}
+              <span className="min-w-0 [overflow-wrap:anywhere]">
+                {cat.split('/').map((part, i) => <React.Fragment key={i}>{i > 0 && <>/<wbr /></>}{part}</React.Fragment>)}
+              </span>
             </label>
           );
         })}

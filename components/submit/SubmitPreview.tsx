@@ -34,8 +34,8 @@ const SubmitPreview: React.FC<SubmitPreviewProps> = ({ showGuide, title, categor
         </div>
       )}
       <div className="p-5 space-y-2.5">
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-          <CategoryIcon category={category} className={`w-3.5 h-3.5 shrink-0 ${getCategoryIconColor(category)}`} /> {category}
+        <span className={`inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider ${category ? 'text-slate-500 dark:text-slate-400' : 'text-slate-400'}`}>
+          <CategoryIcon category={category} className={`w-3.5 h-3.5 shrink-0 ${category ? getCategoryIconColor(category) : ''}`} /> {category || 'Category'}
         </span>
         <p className={`text-lg font-bold leading-snug break-words ${title.trim() ? 'text-slate-900 dark:text-white' : 'text-slate-400'}`}>
           {title.trim() || 'Your event name'}

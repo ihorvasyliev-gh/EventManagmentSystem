@@ -247,3 +247,17 @@ test('a database without the limit yet (migration 014) still takes submissions',
   assert.equal(res.status, 201);
   assert.equal(inserted.length, 1);
 });
+
+test('staff sending an event in again keep its flyer when it is stored here, and only then', async () => {
+  const inserted: Array<Record<string, unknown>> = [];
+  mockFetch(dbRoutes(inserted));
+  const key = '0f8fad5b-d9cb-469f-a165-70867728950e-flyer.png';
+  const send1 = (poster_url: string, auth?: string) => onRequestPost({ request: send({ event: { ...event, poster_url }, auth }), env });
+  await send1(`/api/file/${key}`, 'staff-token');
+  // Another site's address is reduced to the file here, or dropped
+  await send1(`https://elsewhere.example/api/file/${key}`, 'staff-token');
+  await send1('https://elsewhere.example/tracker.png', 'staff-token');
+  // Without an account nothing is taken over
+  await send1(`/api/file/${key}`);
+  assert.deepEqual(inserted.map((r) => r.poster_url), [`/api/file/${key}`, `/api/file/${key}`, null, null]);
+});

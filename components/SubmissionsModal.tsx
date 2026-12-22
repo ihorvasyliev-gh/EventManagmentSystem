@@ -3,7 +3,8 @@ import { Ban, Check, Pencil, CalendarDays, Clock, MapPin, Mail, CheckCheck, Inbo
 import { type Event } from '../types';
 import ModalShell from './ModalShell';
 import PosterLightbox from './PosterLightbox';
-import { getCategoryDotColor } from './WeekView';
+import { getCategoryIconColor } from './WeekView';
+import CategoryIcon from './CategoryIcon';
 import { formatOccurrenceLabel } from '../utils/digestGrouping';
 import { detectOccurrenceConflicts, getOccurrencesAroundDates } from '../utils/conflictDetection';
 import { groupOverlaps, type OverlapEntry } from '../utils/duplicateDetection';
@@ -316,7 +317,7 @@ const SubmissionsModal: React.FC<SubmissionsModalProps> = ({
                   <div className="p-4 sm:p-5 flex gap-4">
                     <div className="flex-1 min-w-0 space-y-2">
                       <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
-                        <span className={`w-2 h-2 rounded-full ${getCategoryDotColor(event.category)}`} aria-hidden="true" />
+                        <CategoryIcon category={event.category} className={`w-3.5 h-3.5 shrink-0 ${getCategoryIconColor(event.category)}`} />
                         <span className="truncate">{event.category || 'Event'}</span>
                       </div>
                       <h3 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white leading-snug break-words">{event.title}</h3>

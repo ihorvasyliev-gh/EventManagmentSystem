@@ -269,10 +269,11 @@ const CategoriesModal: React.FC<CategoriesModalProps> = ({
   const footer =
     view === 'list' ? (
       <div className="flex items-center justify-between gap-3">
-        <span className="text-xs text-slate-500 dark:text-slate-400">
+        {/* Phones: the buttons need the whole width */}
+        <span className="hidden sm:inline text-xs text-slate-500 dark:text-slate-400">
           {categories.length} {categories.length === 1 ? 'category' : 'categories'} ({customCategories.length} custom)
         </span>
-        <div className="flex items-center gap-2">
+        <div className="w-full sm:w-auto flex items-center gap-2">
           <button type="button" onClick={handleClose} className={secondaryButton}>
             Done
           </button>
@@ -280,7 +281,7 @@ const CategoriesModal: React.FC<CategoriesModalProps> = ({
             type="button"
             onClick={openAdd}
             disabled={customCategories.length >= MAX_CUSTOM_CATEGORIES || unusedForAdd.length === 0}
-            className={primaryButton}
+            className={`${primaryButton} flex-1 sm:flex-none whitespace-nowrap !px-3 sm:!px-5`}
           >
             <Plus className="w-4 h-4" /> Add category
           </button>

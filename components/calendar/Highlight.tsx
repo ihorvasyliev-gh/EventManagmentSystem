@@ -1,4 +1,5 @@
 import React from 'react';
+import { findWords, searchWords } from '../../utils/searchText';
 
 interface HighlightProps {
   text: string;
@@ -15,13 +16,14 @@ interface HighlightProps {
 const SNIPPET_AFTER = 40;
 const SNIPPET_LEAD = 24;
 
-/** Text with the searched words marked in it (the same match as the search: any case, as typed) */
+/** Text with the searched words marked in it (found the way the search finds them) */
 const Highlight: React.FC<HighlightProps> = ({ text, query, snippet = false }) => {
-  const needle = query?.trim().toLowerCase();
-  if (!needle) return <>{text}</>;
+  const words = searchWords(query);
+  // A lone letter among longer words ("a", "&") would be marked all over
+  const marked = words.some((w) => w.length > 1) ? words.filter((w) => w.length > 1) : words;
+  const first = findWords(text, marked)[0]?.[0];
+  if (first === undefined) return <>{text}</>;
   let shown = text;
-  const first = text.toLowerCase().indexOf(needle);
-  if (first === -1) return <>{text}</>;
   if (snippet && first > SNIPPET_AFTER) {
     // From the start of a word, a little before the match
     const from = text.lastIndexOf(' ', first - SNIPPET_LEAD);
@@ -29,14 +31,13 @@ const Highlight: React.FC<HighlightProps> = ({ text, query, snippet = false }) =
   }
 
   const parts: React.ReactNode[] = [];
-  const lower = shown.toLowerCase();
   let at = 0;
-  for (let i = lower.indexOf(needle); i !== -1; i = lower.indexOf(needle, at)) {
-    if (i > at) parts.push(shown.slice(at, i));
-    at = i + needle.length;
+  for (const [from, to] of findWords(shown, marked)) {
+    if (from > at) parts.push(shown.slice(at, from));
+    at = to;
     parts.push(
-      <mark key={i} className="rounded-sm bg-amber-200 text-slate-900 dark:bg-amber-300 dark:text-slate-900 [box-decoration-break:clone] px-0.5 -mx-0.5">
-        {shown.slice(i, at)}
+      <mark key={from} className="rounded-sm bg-amber-200 text-slate-900 dark:bg-amber-300 dark:text-slate-900 [box-decoration-break:clone] px-0.5 -mx-0.5">
+        {shown.slice(from, to)}
       </mark>
     );
   }

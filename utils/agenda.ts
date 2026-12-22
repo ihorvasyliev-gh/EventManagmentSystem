@@ -5,6 +5,7 @@
 import type { Event } from '../types.ts';
 import { expandRecurringEvents, isRecurringEvent } from './recurrence.ts';
 import { getLastOccurrenceTime } from './date.ts';
+import { isInRange } from './dateFilter.ts';
 
 /** How far ahead a series with no end date is looked at */
 export const OPEN_SERIES_MONTHS = 24;
@@ -34,15 +35,13 @@ export interface ResultOptions {
 export const resultInstances = (events: Event[], options: ResultOptions): { upcoming: Event[]; past: Event[] } => {
   const { today, dateRange, location, exceptions } = options;
   const atPlace = (e: Event) => !location || e.location?.trim() === location;
-  const inRange = (e: Event) =>
-    (!dateRange?.start || e.date >= dateRange.start) && (!dateRange?.end || e.date < dateRange.end);
 
   const instances: Event[] = [];
   for (const event of events) {
     if (dateRange?.start || dateRange?.end) {
       const from = dateRange.start ?? new Date(0);
       const to = dateRange.end ? new Date(dateRange.end.getTime() - 1) : addMonthsTo(from, OPEN_SERIES_MONTHS);
-      instances.push(...expandRecurringEvents([event], from, to, exceptions).filter((e) => inRange(e) && atPlace(e)));
+      instances.push(...expandRecurringEvents([event], from, to, exceptions).filter((e) => isInRange(e, dateRange) && atPlace(e)));
       continue;
     }
     if (!isRecurringEvent(event)) {

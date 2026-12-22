@@ -1,5 +1,5 @@
 import React from 'react';
-import { X } from 'lucide-react';
+import { Plus, X } from 'lucide-react';
 import { type Event } from '../../types';
 import { APP_LOCALE } from '../../utils/date';
 import { DayEventCard } from './shared';
@@ -31,9 +31,9 @@ const MobileDayPanel: React.FC<MobileDayPanelProps> = ({ day, events, onEventCli
           <button
             type="button"
             onClick={onAdd}
-            className="px-3 py-2 rounded-lg text-xs font-semibold text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/60 hover:bg-brand-100 transition-colors"
+            className="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-xs font-semibold text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/60 hover:bg-brand-100 transition-colors"
           >
-            + Add
+            <Plus className="w-3.5 h-3.5" aria-hidden="true" /> Add
           </button>
         )}
         <button

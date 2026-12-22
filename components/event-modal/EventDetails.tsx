@@ -6,6 +6,8 @@ import { PosterDownloadButton } from '../PosterLightbox';
 import EventHistory from '../EventHistory';
 import { getCategoryColor } from '../WeekView';
 import CategoryIcon from '../CategoryIcon';
+import LinkedText from '../LinkedText';
+import { isOnlinePlace, linkify } from '../../utils/linkify';
 import AddToCalendarMenu from './AddToCalendarMenu';
 import { eventContacts } from '../../utils/contacts';
 import { describeRepeat } from '../../utils/repeat';
@@ -23,6 +25,8 @@ interface EventDetailsProps {
   calendarOpen: boolean;
   onToggleCalendar: () => void;
   onCloseCalendar: () => void;
+  /** Shows another date of the series in this window */
+  onOpenDate?: (occurrence: Event) => void;
 }
 
 const label = 'text-[11px] text-brand-600 dark:text-brand-300 font-bold uppercase tracking-[0.14em]';
@@ -32,8 +36,10 @@ const label = 'text-[11px] text-brand-600 dark:text-brand-300 font-bold uppercas
  * when, where and who to contact, details, add to calendar, history
  */
 const EventDetails: React.FC<EventDetailsProps> = ({
-  event, attachments, history, seriesDates, onOpenPoster, onCopyLink, calendarOpen, onToggleCalendar, onCloseCalendar
+  event, attachments, history, seriesDates, onOpenPoster, onCopyLink, calendarOpen, onToggleCalendar, onCloseCalendar, onOpenDate
 }) => {
+  // An online event, or one that gives its meeting's address, isn't a place on a map
+  const placeHasLink = linkify(event.location).some((part) => part.href);
   const contacts = eventContacts(event).filter((c) => c.name || c.email);
   const hasMedia = !!event.posterUrl || attachments.length > 0;
   return (
@@ -153,9 +159,13 @@ const EventDetails: React.FC<EventDetailsProps> = ({
               <MapPin className="h-5 w-5 mr-3 text-brand-600 dark:text-brand-300 flex-shrink-0" />
               <div className="flex-1 min-w-0">
                 <p className={label}>Location</p>
-                <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.location)}`} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-brand-600 break-words block">
-                  {event.location}
-                </a>
+                {placeHasLink || isOnlinePlace(event.location) ? (
+                  <p className="text-sm font-semibold text-slate-700 dark:text-slate-200 [overflow-wrap:anywhere]"><LinkedText text={event.location} /></p>
+                ) : (
+                  <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.location)}`} target="_blank" rel="noopener noreferrer" title="Show on the map" className="text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-brand-600 hover:underline underline-offset-2 break-words block">
+                    {event.location}
+                  </a>
+                )}
               </div>
             </div>
             {contacts.length > 0 && (
@@ -194,11 +204,19 @@ const EventDetails: React.FC<EventDetailsProps> = ({
               )}
               <ul className="mt-2 flex flex-wrap gap-1.5">
                 {seriesDates.upcoming.map((o) => (
-                  <li key={o.instanceKey ?? o.date.getTime()} className="px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 tabular-nums">
+                  <li key={o.instanceKey ?? o.date.getTime()}>
+                    <button
+                      type="button"
+                      onClick={() => onOpenDate?.(o)}
+                      disabled={!onOpenDate}
+                      title="Show this date"
+                      className="min-h-0 px-2 py-2 sm:py-1 rounded-lg bg-slate-50 dark:bg-slate-800 text-left text-xs font-medium text-slate-700 dark:text-slate-200 tabular-nums enabled:hover:bg-brand-50 enabled:hover:text-brand-700 dark:enabled:hover:bg-brand-950/50 dark:enabled:hover:text-brand-300 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                    >
                     {o.date.toLocaleDateString(APP_LOCALE, { weekday: 'short', day: 'numeric', month: 'short' })} · {formatClock(o.date)}
                     {o.location?.trim() && o.location.trim() !== event.location?.trim() && (
                       <span className="font-normal text-slate-500 dark:text-slate-400"> · {o.location.trim()}</span>
                     )}
+                    </button>
                   </li>
                 ))}
                 {seriesDates.more > 0 && (
@@ -222,7 +240,7 @@ const EventDetails: React.FC<EventDetailsProps> = ({
           )}
 
           <div className="prose prose-sm max-w-none text-slate-600 dark:text-slate-300">
-            <p className="whitespace-pre-line leading-relaxed [overflow-wrap:anywhere]">{event.description}</p>
+            <p className="whitespace-pre-line leading-relaxed [overflow-wrap:anywhere]"><LinkedText text={event.description} /></p>
           </div>
 
           <AddToCalendarMenu event={event} open={calendarOpen} onToggle={onToggleCalendar} onClose={onCloseCalendar} />

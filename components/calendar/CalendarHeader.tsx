@@ -19,9 +19,9 @@ interface CalendarHeaderProps {
 }
 
 const VIEWS = [
-  ['grid', 'Month', Grid],
-  ['week', 'Week', CalendarIcon],
-  ['agenda', 'Agenda', ListIcon]
+  ['grid', 'Month', Grid, 'M'],
+  ['week', 'Week', CalendarIcon, 'W'],
+  ['agenda', 'Agenda', ListIcon, 'A']
 ] as const;
 
 /**
@@ -35,7 +35,7 @@ const CalendarHeader: React.FC<CalendarHeaderProps> = ({ viewMode, onViewModeCha
   const titleRef = useRef<HTMLButtonElement>(null);
   return (
   <div className="px-3 pt-2 sm:px-4 sm:py-3 lg:px-6 flex flex-wrap sm:flex-nowrap items-center justify-between border-b border-slate-100 dark:border-slate-800 gap-x-2 gap-y-1 sm:gap-4">
-    <h2 className="min-w-0 flex-1 flex text-base sm:text-xl lg:text-2xl font-medium text-slate-900 dark:text-white">
+    <h2 className="min-w-0 flex-1 flex text-sm min-[360px]:text-base sm:text-xl lg:text-2xl font-medium text-slate-900 dark:text-white">
       {/* The title opens the list of months: any month in two clicks */}
       <button
         ref={titleRef}
@@ -66,7 +66,7 @@ const CalendarHeader: React.FC<CalendarHeaderProps> = ({ viewMode, onViewModeCha
         <button
           type="button"
           onClick={onPrev}
-          className="w-11 h-11 sm:w-8 sm:h-8 min-w-0 min-h-0 flex items-center justify-center hover:bg-white dark:hover:bg-slate-700 hover:shadow-sm active:bg-white dark:active:bg-slate-700 rounded-md text-slate-600 dark:text-slate-300 transition-all"
+          className="w-9 min-[360px]:w-11 h-11 sm:w-8 sm:h-8 min-w-0 min-h-0 flex items-center justify-center hover:bg-white dark:hover:bg-slate-700 hover:shadow-sm active:bg-white dark:active:bg-slate-700 rounded-md text-slate-600 dark:text-slate-300 transition-all"
           aria-label={viewMode === 'week' ? 'Previous week' : 'Previous month'}
         >
           <ChevronLeft className="h-5 w-5 sm:h-4 sm:w-4" />
@@ -74,7 +74,7 @@ const CalendarHeader: React.FC<CalendarHeaderProps> = ({ viewMode, onViewModeCha
         <button
           type="button"
           onClick={onNext}
-          className="w-11 h-11 sm:w-8 sm:h-8 min-w-0 min-h-0 flex items-center justify-center hover:bg-white dark:hover:bg-slate-700 hover:shadow-sm active:bg-white dark:active:bg-slate-700 rounded-md text-slate-600 dark:text-slate-300 transition-all"
+          className="w-9 min-[360px]:w-11 h-11 sm:w-8 sm:h-8 min-w-0 min-h-0 flex items-center justify-center hover:bg-white dark:hover:bg-slate-700 hover:shadow-sm active:bg-white dark:active:bg-slate-700 rounded-md text-slate-600 dark:text-slate-300 transition-all"
           aria-label={viewMode === 'week' ? 'Next week' : 'Next month'}
         >
           <ChevronRight className="h-5 w-5 sm:h-4 sm:w-4" />
@@ -92,12 +92,14 @@ const CalendarHeader: React.FC<CalendarHeaderProps> = ({ viewMode, onViewModeCha
 
     {/* Month / Week / Agenda, styled like the site's menu: the current view in raspberry, underlined */}
     <div data-print-hide className="flex w-full sm:w-auto shrink-0" role="group" aria-label="Calendar view">
-      {VIEWS.map(([mode, label, Icon]) => (
+      {VIEWS.map(([mode, label, Icon, key]) => (
         <button
           key={mode}
           type="button"
           onClick={() => onViewModeChange(mode)}
           aria-pressed={viewMode === mode}
+          aria-keyshortcuts={key.toLowerCase()}
+          title={`${label} view (${key})`}
           className={`relative flex-1 sm:flex-none h-11 sm:h-8 px-2 sm:px-3 min-w-0 min-h-0 flex items-center justify-center gap-1.5 text-sm font-medium transition-colors after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:bg-current after:transition-opacity ${viewMode === mode ? 'text-brand-600 dark:text-brand-300 after:opacity-100' : 'text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-300 after:opacity-0'}`}
         >
           <Icon className="h-4 w-4 sm:h-3.5 sm:w-3.5 shrink-0" aria-hidden="true" />

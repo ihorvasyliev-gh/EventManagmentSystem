@@ -11,7 +11,7 @@ const AppFooter: React.FC<{ isAdmin: boolean; clearTabBar: boolean }> = ({ isAdm
         <span className="block sm:inline">Internal use only</span>
       </p>
       <p className="hidden lg:block mt-2 text-xs text-slate-400">
-        Keyboard: <kbd className="font-sans font-semibold">/</kbd> search · <kbd className="font-sans font-semibold">←</kbd> <kbd className="font-sans font-semibold">→</kbd> previous / next · <kbd className="font-sans font-semibold">T</kbd> today
+        Keyboard: <kbd className="font-sans font-semibold">/</kbd> search · <kbd className="font-sans font-semibold">←</kbd> <kbd className="font-sans font-semibold">→</kbd> previous / next · <kbd className="font-sans font-semibold">T</kbd> today · <kbd className="font-sans font-semibold">M</kbd> <kbd className="font-sans font-semibold">W</kbd> <kbd className="font-sans font-semibold">A</kbd> month / week / agenda
         {isAdmin && <> · <kbd className="font-sans font-semibold">C</kbd> new event · <kbd className="font-sans font-semibold">E</kbd> edit open event</>}
         {' '}· <kbd className="font-sans font-semibold">Esc</kbd> close
       </p>

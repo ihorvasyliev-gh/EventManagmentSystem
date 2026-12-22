@@ -6,7 +6,8 @@ import { ownsEvent } from '../utils/eventOwnership';
 import { resultInstances } from '../utils/agenda';
 import { isRecurringEvent } from '../utils/recurrence';
 import { getStartOfToday, formatClock, APP_LOCALE } from '../utils/date';
-import { getCategoryDotColor } from './WeekView';
+import { getCategoryIconColor } from './WeekView';
+import CategoryIcon from './CategoryIcon';
 
 interface MyEventsModalProps {
   isOpen: boolean;
@@ -38,7 +39,7 @@ const Row: React.FC<{ event: Event; onOpen: () => void }> = ({ event, onOpen }) 
       onClick={onOpen}
       className="w-full text-left flex gap-3 px-3 py-3 rounded-leaf-xs border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors"
     >
-      <span className={`mt-1.5 w-2.5 h-2.5 rounded-full shrink-0 ${getCategoryDotColor(event.category)}`} aria-hidden="true" />
+      <CategoryIcon category={event.category} className={`mt-0.5 w-4 h-4 shrink-0 ${getCategoryIconColor(event.category)}`} />
       <span className="flex-1 min-w-0">
         <span className="block text-sm font-semibold text-slate-900 dark:text-white [overflow-wrap:anywhere]">{event.title}</span>
         <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400">

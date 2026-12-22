@@ -29,10 +29,10 @@ React 19 · TypeScript · Supabase · Cloudflare Pages
 | 👥 **Staff accounts** | Admins add staff and reset forgotten passwords: the person gets a temporary password and chooses their own at the next sign-in. Everyone can change their password from the account menu. |
 | 🗑️ **Undo & restore** | A deleted event can be put back with *Undo* for 10 seconds, and later with *Restore* under **Deleted** in the change log (with its flyer and files while they are still stored). |
 | 📊 **Statistics** | Events, dates and venues per period, by category and month, ready to paste into a Board report or download as an Excel workbook (a summary and every date held). |
-| 🔍 **Search & filters** | Filter by text, category, location, submitter, status (including *Pending review*) or date range. A search shows its results as one list across every date; a date filter moves the calendar to its period. |
+| 🔍 **Search & filters** | Filter by text, category, location, submitter, status (including *Pending review*) or date range. A search takes words in any order and shows its results as one list across every date; each filter that is on can be taken off by itself, and filters stay in the address, so a reload or a shared link keeps them; a date filter moves the calendar to its period. |
 | 📤 **Export & subscribe** | Download as `.ics` or `.xlsx` (with a search or filters on, just the matching events or all of them), or subscribe to a live ICS feed from Outlook, Google or Apple Calendar, for all events or chosen categories. |
 | 🎨 **Cork City Partnership look** | Colours, Lato type, buttons and leaf-shaped boxes follow [corkcitypartnership.ie](https://corkcitypartnership.ie/), in light and dark mode, on screen and in the PDF. |
-| 🌙 **Comfort features** | Dark mode, keyboard shortcuts (`/` `←` `→` `T` `C` `E` `Esc`), pull-to-refresh and offline caching. |
+| 🌙 **Comfort features** | Dark mode, keyboard shortcuts (`/` `←` `→` `T` `M` `W` `A` `C` `E` `Esc`), the browser's Back closing the window that is open, pull-to-refresh and offline caching. |
 
 ## The fortnightly routine
 
@@ -111,6 +111,7 @@ UPDATE public.users SET role = 'admin' WHERE email = 'user@example.com';
 | Submit events for review | ✅ | ✅ |
 | See their own submissions on the calendar, marked *Pending review*, until they're approved | ✅ | ✅ |
 | Change their own events (each change is logged for the admins) | ✅ | ✅ |
+| Duplicate their own events to send in a new date | ✅ | ✅ |
 | Change their own password | ✅ | ✅ |
 | Create, edit, duplicate and delete events and occurrences | | ✅ |
 | Review submissions and see everyone's drafts | | ✅ |

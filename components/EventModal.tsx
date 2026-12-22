@@ -23,7 +23,7 @@ interface EventModalProps {
   currentUserEmail?: string;
   onDelete?: (id: string) => Promise<void>; // For event deletion
   onDeleteInstance?: (eventId: string, instanceDate: Date) => Promise<void>; // For instance deletion
-  /** Admins: start a new event from this one (same details, new dates) */
+  /** Start a new event from this one, same details, new dates (admins any event, staff their own) */
   onDuplicate?: (event: Event) => void;
   /**
    * Opens the event in the full-screen event form: admins for any event, staff for their own
@@ -274,6 +274,7 @@ const EventModal: React.FC<EventModalProps> = ({
                 calendarOpen={showCalendarDropdown}
                 onToggleCalendar={() => setShowCalendarDropdown((open) => !open)}
                 onCloseCalendar={() => setShowCalendarDropdown(false)}
+                onOpenDate={onNavigate}
               />
             )}
           </div>
@@ -290,7 +291,7 @@ const EventModal: React.FC<EventModalProps> = ({
           <EventModalFooter
             onClose={onClose}
             onDelete={isAdmin && event && onDelete ? () => setShowDeleteDialog(true) : undefined}
-            onDuplicate={isAdmin && onDuplicate && event ? () => onDuplicate(event) : undefined}
+            onDuplicate={canEdit && onDuplicate && event ? () => onDuplicate(event) : undefined}
             onEdit={canEdit && event && onEdit ? () => onEdit(event) : undefined}
           />
         </div>

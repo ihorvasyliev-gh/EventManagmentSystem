@@ -50,11 +50,13 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 interface SubmitEventPageProps {
   onBackToLogin?: () => void;
+  /** Signed in: goes to the calendar at the date of the event just sent in */
+  onShowOnCalendar?: (date: Date) => void;
   currentUser?: AuthUser | null;
   events?: Event[];
   /** Pre-selected date (admin adding an event from a calendar day) */
   initialDate?: Date | null;
-  /** Admins: an event to copy ("Duplicate"): its details are filled in, the dates are left to pick */
+  /** An event to copy ("Duplicate"): its details are filled in, the dates are left to pick */
   template?: Event | null;
   /**
    * An event being changed (the series as stored), by an admin or by the staff member it belongs
@@ -81,7 +83,7 @@ const fmtChipDate = (d: Date) => formatOccurrenceLabel(d);
 
 /** The event form for staff (sent for review) and admins (published straight away) */
 const SubmitEventPage: React.FC<SubmitEventPageProps> = ({
-  onBackToLogin, currentUser, events = [], initialDate, template, editing, editingExceptions, publishOnSave, onSaved
+  onBackToLogin, onShowOnCalendar, currentUser, events = [], initialDate, template, editing, editingExceptions, publishOnSave, onSaved
 }) => {
   const isAdmin = currentUser?.role === UserRole.ADMIN;
   const today = useToday();
@@ -208,6 +210,7 @@ const SubmitEventPage: React.FC<SubmitEventPageProps> = ({
   const [attempted, setAttempted] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState<SubmissionSummary | null>(null);
+  const [submittedDate, setSubmittedDate] = useState<Date | null>(null);
   // Staff see what they entered before it is sent; admins publish straight away
   const [reviewing, setReviewing] = useState(false);
   const [focusField, setFocusField] = useState<ReviewField | 'top' | null>(null);
@@ -468,6 +471,7 @@ const SubmitEventPage: React.FC<SubmitEventPageProps> = ({
 
       clearDraft();
       setSubmitted(buildSummary());
+      setSubmittedDate(built.date);
       setReviewing(false);
       window.scrollTo({ top: 0 });
       if (!currentUser) saveSubmitter(submitterName.trim(), submitterEmail.trim());
@@ -538,6 +542,7 @@ const SubmitEventPage: React.FC<SubmitEventPageProps> = ({
         signedIn={!!currentUser}
         onSubmitAnother={handleSubmitAnother}
         onBack={onBackToLogin}
+        onShow={currentUser && onShowOnCalendar && submittedDate ? () => onShowOnCalendar(submittedDate) : undefined}
       />
     );
   }

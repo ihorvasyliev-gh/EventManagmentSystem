@@ -13,6 +13,8 @@ import AgendaView from './calendar/AgendaView';
 import ResultsList from './calendar/ResultsList';
 import DayPopover from './calendar/DayPopover';
 import { toDayKey } from './calendar/shared';
+import { isInRange } from '../utils/dateFilter';
+import { replaceAddress } from '../utils/backCloses';
 import { resultInstances, hasEventsAfter, OPEN_SERIES_MONTHS } from '../utils/agenda';
 
 const VIEW_MODE_STORAGE_KEY = 'ccp_calendar_view_mode';
@@ -143,7 +145,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
     const nextUrl = `${url.pathname}${url.search}${url.hash}`;
     const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
     if (nextUrl !== currentUrl) {
-      window.history.replaceState(window.history.state, '', nextUrl);
+      replaceAddress(nextUrl);
     }
   }, [viewMode, currentDate, isMobile, today]);
 
@@ -255,7 +257,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
   const swipe = useHorizontalSwipe(nextPeriod, prevPeriod);
   const swipeClass = swipe.hint === 'left' ? '-translate-x-1' : swipe.hint === 'right' ? 'translate-x-1' : '';
 
-  // ← / → move by a period, T jumps to today
+  // ← / → move by a period, T jumps to today, M / W / A change the view
   useEffect(() => {
     const handleCalendarKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement;
@@ -270,14 +272,18 @@ const CalendarView: React.FC<CalendarViewProps> = ({
         prevPeriod();
       } else if (e.key === 'ArrowRight') {
         nextPeriod();
-      } else if ((e.key === 't' || e.key === 'T') && !e.ctrlKey && !e.metaKey) {
-        goToday();
+      } else {
+        const key = e.key.toLowerCase();
+        if (key === 't') goToday();
+        else if (key === 'm') setViewMode('grid');
+        else if (key === 'w') setViewMode('week');
+        else if (key === 'a') setViewMode('agenda');
       }
     };
 
     window.addEventListener('keydown', handleCalendarKeyDown);
     return () => window.removeEventListener('keydown', handleCalendarKeyDown);
-  }, [prevPeriod, nextPeriod, goToday, popoverDay, showResults]);
+  }, [prevPeriod, nextPeriod, goToday, setViewMode, popoverDay, showResults]);
 
   const monthName = currentDate.toLocaleString(APP_LOCALE, { month: 'long', year: 'numeric' });
 
@@ -306,7 +312,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
   const displayEvents = useMemo(() => {
     if (viewMode === 'agenda' || showResults) return [];
     const expanded = expandRecurringEvents(events, rangeStart, rangeEnd, recurrenceExceptions)
-      .filter(ev => (!dateRange?.start || ev.date >= dateRange.start) && (!dateRange?.end || ev.date < dateRange.end))
+      .filter(ev => isInRange(ev, dateRange))
       .filter(ev => !location || ev.location?.trim() === location);
     return expanded.sort((a, b) => a.date.getTime() - b.date.getTime());
   }, [viewMode, showResults, events, rangeStart, rangeEnd, recurrenceExceptions, dateRange, location]);
@@ -354,7 +360,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
 
   const inFilters = useCallback(
     (ev: Event) =>
-      (!dateRange?.start || ev.date >= dateRange.start) && (!dateRange?.end || ev.date < dateRange.end) &&
+      isInRange(ev, dateRange) &&
       (!location || ev.location?.trim() === location),
     [dateRange, location]
   );

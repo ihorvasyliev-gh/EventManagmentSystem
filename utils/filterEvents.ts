@@ -2,6 +2,7 @@ import type { Event, EventFilters, UserRole } from '../types.ts';
 import { expandRecurringEvents, getEventLocations } from './recurrence.ts';
 import { eventContacts } from './contacts.ts';
 import { ownsEvent } from './eventOwnership.ts';
+import { matchesWords, searchWords } from './searchText.ts';
 
 // Open-ended date filters still need a finite window to look for occurrences in
 const OPEN_RANGE_YEARS = 5;
@@ -10,15 +11,13 @@ export const filterEvents = (events: Event[], filters: EventFilters, userRole?: 
   let filtered = [...events];
 
   // Search filter
-  if (filters.search) {
-    const searchLower = filters.search.toLowerCase();
+  const words = searchWords(filters.search);
+  if (words.length > 0) {
     filtered = filtered.filter(event =>
-      event.title.toLowerCase().includes(searchLower) ||
-      (event.description || '').toLowerCase().includes(searchLower) ||
-      getEventLocations(event).some(l => l.toLowerCase().includes(searchLower)) ||
-      (event.category || '').toLowerCase().includes(searchLower) ||
-      eventContacts(event).some(c => c.name.toLowerCase().includes(searchLower)) ||
-      event.tags?.some(tag => tag.toLowerCase().includes(searchLower))
+      matchesWords([
+        event.title, event.description, event.category,
+        ...getEventLocations(event), ...eventContacts(event).map(c => c.name), ...(event.tags ?? [])
+      ], words)
     );
   }
 

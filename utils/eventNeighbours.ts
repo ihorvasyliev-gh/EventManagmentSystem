@@ -4,6 +4,7 @@
  */
 import type { Event } from '../types.ts';
 import { expandRecurringEvents } from './recurrence.ts';
+import { isInRange } from './dateFilter.ts';
 
 /** How far back and ahead of the open event its neighbours are looked for */
 const MONTHS_BACK = 6;
@@ -38,7 +39,7 @@ export const eventNeighbours = (
   const isCurrent = (e: Event) => e.id === current.id && e.date.getTime() === current.date.getTime();
   const others = expandRecurringEvents(events, from, to, exceptions).filter((e) =>
     !isCurrent(e) &&
-    (!dateRange?.start || e.date >= dateRange.start) && (!dateRange?.end || e.date < dateRange.end) &&
+    isInRange(e, dateRange) &&
     (!location || e.location?.trim() === location)
   );
 

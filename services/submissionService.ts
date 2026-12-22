@@ -21,7 +21,7 @@ export interface SubmissionData {
   recurrence?: RecurrenceRule;
   /** Cloudflare Turnstile token (the bot check people without an account pass) */
   turnstileToken?: string | null;
-  /** Admins duplicating an event: keep its poster (already stored) when no new file is picked */
+  /** Duplicating an event: keep its poster (already stored) when no new file is picked */
   existingPosterUrl?: string | null;
 }
 

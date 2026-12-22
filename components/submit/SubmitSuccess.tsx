@@ -14,10 +14,12 @@ interface SubmitSuccessProps {
   signedIn: boolean;
   onSubmitAnother: () => void;
   onBack?: () => void;
+  /** Signed in: to the calendar at the event's date, instead of where it was left */
+  onShow?: () => void;
 }
 
 /** After sending: what was sent and what happens next */
-const SubmitSuccess: React.FC<SubmitSuccessProps> = ({ summary, isAdmin, draft = false, signedIn, onSubmitAnother, onBack }) => {
+const SubmitSuccess: React.FC<SubmitSuccessProps> = ({ summary, isAdmin, draft = false, signedIn, onSubmitAnother, onBack, onShow }) => {
   const steps: Array<[string, string, 'done' | 'current' | 'next']> = isAdmin && draft
     ? [['Saved as a draft', 'Only admins can see it', 'done'], ['Published', 'From the Submissions inbox, or by setting its status to Published', 'next']]
     : isAdmin
@@ -102,13 +104,13 @@ const SubmitSuccess: React.FC<SubmitSuccessProps> = ({ summary, isAdmin, draft =
           >
             {isAdmin ? 'Create another event' : 'Submit another event'}
           </button>
-          {onBack && (
+          {(onShow ?? onBack) && (
             <button
               type="button"
-              onClick={onBack}
+              onClick={onShow ?? onBack}
               className="cta flex-1 h-12 px-4 bg-white hover:bg-brand-50 dark:bg-transparent dark:hover:bg-brand-950/40 border border-brand-600 dark:border-brand-400 text-brand-600 dark:text-brand-300 rounded transition-colors"
             >
-              {signedIn ? 'Back to calendar' : 'Go to staff login'}
+              {onShow ? 'See it on the calendar' : signedIn ? 'Back to calendar' : 'Go to staff login'}
             </button>
           )}
         </div>

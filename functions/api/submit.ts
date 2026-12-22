@@ -87,6 +87,10 @@ export const onRequestPost = async (context: Context): Promise<Response> => {
   if (caller?.role === 'admin' && typeof input.poster_url === 'string' && input.poster_url.length <= 500 &&
       (fileKeyFromUrl(input.poster_url) || input.poster_url.startsWith('https://'))) {
     posterUrl = input.poster_url;
+  } else if (caller && typeof input.poster_url === 'string' && input.poster_url.length <= 500) {
+    // Staff sending one of their events in again keep its poster too, only ever a file stored here
+    const key = fileKeyFromUrl(input.poster_url);
+    if (key) posterUrl = `/api/file/${key}`;
   }
   const poster = form.get('poster');
   if (poster && typeof poster !== 'string') {
